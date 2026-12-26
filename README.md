@@ -4,16 +4,16 @@ Put in a photo and it becomes the picture inside a stick of handmade rock candy.
 
 ![A photo of a cat, the candy log made from it, and the slices in the tray](docs/hero.webp)
 
-The same toy is here twice. It plays the same in both, but everything you see is drawn in a different way:
+It comes in two versions that play the same but are drawn in different ways:
 
 - **[`webgl`](webgl)** draws the scene with hand-written WebGL2 and GLSL, without a graphics library.
 - **[`skia`](skia)** draws the scene with [React Native Skia](https://www.npmjs.com/package/react-native-skia), in the browser, with shaders in SkSL.
 
-There is nothing to build and no server side. The photo is processed in the browser and is never uploaded.
+There is no build step and no server. The photo is processed in your browser and is never uploaded.
 
 ## Try it
 
-You need [Node](https://nodejs.org) 22.12 or newer, or any other static file server. Opening `index.html` straight from the disk does not work, because browsers do not load modules and workers from `file://`.
+Run it with [Node](https://nodejs.org) 22.12 or newer, or any static file server. Opening `index.html` straight from the disk does not work, because browsers do not load modules and workers from `file://`.
 
 ```sh
 node tools/serve.mjs
@@ -21,9 +21,9 @@ node tools/serve.mjs
 
 It prints one address for each version. Without Node, `python3 -m http.server` in this folder does the same: open `/webgl/` or `/skia/`. Each folder also works on its own, so you can put either one on any static host.
 
-The browser needs WebGL2, in both versions. The tests run in Chrome only.
+Both versions need a browser with WebGL2. The tests run in Chrome only.
 
-**How to play:** add a photo or draw something, and press Make. Swipe to stretch the candy. Hold to pull the candy forward and let go to chop: a tap cuts a thin slice, a long hold cuts a long piece. Mouse, touch and the space bar all work, and photos can be dropped or pasted in. M turns the sound off and on.
+**How to play:** add a photo or draw something, and press Make. Swipe to stretch the candy. Hold to pull the candy forward and let go to chop: a tap cuts a thin slice, a long hold cuts a long piece. Mouse, touch and the space bar all work, and you can drop or paste in a photo. Press M to turn the sound off or on.
 
 ## Two versions, side by side
 
@@ -40,7 +40,7 @@ The browser needs WebGL2, in both versions. The tests run in Chrome only.
 
 In a software renderer, a frame takes about the same time in both while the candy is being pulled. That says little about real graphics chips, and the two have not been compared on real phones or tablets. To see how either runs on your device, add `#speed` to the address or press F.
 
-Three things kept Skia from being slow in the browser:
+Three things keep Skia fast enough in the browser:
 
 - A bent outline would be filled in by the processor, so the scene is built from simple convex shapes, and the true outline comes from a mask ([`scene.js`](skia/js/scene.js)).
 - The Lighten blend mode copies the picture before every shape. Where the nearest thing has to win, the graphics chip compares the values itself ([`skia.js`](skia/js/skia.js), `greatest`).
@@ -68,7 +68,7 @@ Outside the drawing, the two are nearly the same: photo, cut-out, physics, sound
 | [U²-Net](https://github.com/xuebinqin/U-2-Net), small model | Finds the subject of the photo |
 | [React Native Skia](https://www.npmjs.com/package/react-native-skia) and [CanvasKit](https://www.npmjs.com/package/canvaskit-wasm) | The 3D scene in the `skia` version |
 
-They are all in the repository, in the `vendor` and `model` folders.
+All of them are included in the repository, in the `vendor` and `model` folders.
 
 ## Tests
 
