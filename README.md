@@ -1,29 +1,29 @@
 # Photo Candy
 
-Put in a photo and it becomes the picture inside a stick of handmade rock candy. Pull it, chop it, watch the slices tumble into a tray, and wrap one up for a friend.
+Drop in a photo and it ends up inside a stick of handmade rock candy. You can pull it, chop it, watch the slices drop into a tray, and wrap one up for a friend.
 
 ![A photo of a cat, the candy log made from it, and the slices in the tray](docs/hero.webp)
 
-It comes in two versions that play the same but are drawn in different ways:
+I built it twice. Both play the same, but they draw things differently:
 
-- **[`webgl`](webgl)** draws the scene with hand-written WebGL2 and GLSL, without a graphics library.
-- **[`skia`](skia)** draws the scene with [React Native Skia](https://www.npmjs.com/package/react-native-skia), in the browser, with shaders in SkSL.
+- **[`webgl`](webgl)**: plain WebGL2 and GLSL, no graphics library.
+- **[`skia`](skia)**: [React Native Skia](https://www.npmjs.com/package/react-native-skia) running in the browser, with SkSL shaders.
 
-There is no build step and no server. The photo is processed in your browser and is never uploaded.
+No build step, no server. Your photo stays in the browser and is never uploaded.
 
 ## Try it
 
-Run it with [Node](https://nodejs.org) 22.12 or newer, or any static file server. Opening `index.html` straight from the disk does not work, because browsers do not load modules and workers from `file://`.
+You need [Node](https://nodejs.org) 22.12 or newer:
 
 ```sh
 node tools/serve.mjs
 ```
 
-It prints one address for each version. Without Node, `python3 -m http.server` in this folder does the same: open `/webgl/` or `/skia/`. Each folder also works on its own, so you can put either one on any static host.
+It prints a URL for each version. No Node? Run `python3 -m http.server` here and open `/webgl/` or `/skia/`. Any static host works too, and each folder runs on its own. Just don't open `index.html` straight from disk, since browsers won't load modules or workers over `file://`.
 
-Both versions need a browser with WebGL2. The tests run in Chrome only.
+You'll need a browser with WebGL2 for either version. I only run the tests in Chrome.
 
-**How to play:** add a photo or draw something, and press Make. Swipe to stretch the candy. Hold to pull the candy forward and let go to chop: a tap cuts a thin slice, a long hold cuts a long piece. Mouse, touch and the space bar all work, and you can drop or paste in a photo. Press M to turn the sound off or on.
+**How to play:** add a photo (or draw something) and press Make. Swipe to stretch the candy. Hold to pull it forward, then let go to chop. A tap gives you a thin slice, a long hold gives you a long piece. Mouse, touch and space bar all work, you can drag in or paste a photo, and M toggles sound.
 
 ## Two versions, side by side
 
@@ -38,26 +38,26 @@ Both versions need a browser with WebGL2. The tests run in Chrome only.
 | Wrapper and crumbs | Meshes | Skia vertices |
 | Extra download at the start | None | About 3 MB with gzip (7.4 MB without), nearly all of it CanvasKit |
 
-In a software renderer, a frame takes about the same time in both while the candy is being pulled. That says little about real graphics chips, and the two have not been compared on real phones or tablets. To see how either runs on your device, add `#speed` to the address or press F.
+With software rendering, both take about the same time per frame while you're pulling. That doesn't tell you much about real GPUs, and I haven't compared them on actual phones or tablets. To check your own device, add `#speed` to the URL or press F.
 
-Three things keep Skia fast enough in the browser:
+Three things stopped Skia from being slow in the browser:
 
-- A bent outline would be filled in by the processor, so the scene is built from simple convex shapes, and the true outline comes from a mask ([`scene.js`](skia/js/scene.js)).
-- The Lighten blend mode copies the picture before every shape. Where the nearest thing has to win, the graphics chip compares the values itself ([`skia.js`](skia/js/skia.js), `greatest`).
-- Shaders are finished the first time they draw, so one of everything is drawn while the page loads ([`scene.js`](skia/js/scene.js), `warm`).
+- Skia fills a bent outline on the CPU. So the scene is built from simple convex shapes, and a mask gives the real outline ([`scene.js`](skia/js/scene.js)).
+- The Lighten blend mode copies the whole picture before every shape. Where the nearest thing has to win, I let the GPU compare the values itself ([`skia.js`](skia/js/skia.js), `greatest`).
+- Shaders only finish compiling on their first draw, so the loading screen draws one of everything up front ([`scene.js`](skia/js/scene.js), `warm`).
 
-In the Skia version, Skia draws the whole 3D scene: candy, table, tray, knife, wrapper, crumbs, shadows, blur and the candy buttons. The captions, the loading screen and the small hints around the scene are HTML and CSS. So are the invisible buttons on top of the candy ones, which make them work with a keyboard and a screen reader.
+In the Skia version, the whole 3D scene is Skia: candy, table, tray, knife, wrapper, crumbs, shadows, blur and the candy buttons. Captions, the loading screen and the little hints are HTML and CSS. There are also invisible HTML buttons over the candy ones, so keyboards and screen readers work.
 
-Outside the drawing, the two are nearly the same: photo, cut-out, physics, sound, links and the rules of the game are shared files, and only `core.js` and `rope.js` differ in a few lines. The shared files are kept as two identical copies, so that each folder runs alone and a change to one version cannot break the other. `tests/same.mjs` checks that the copies stay identical.
+Apart from drawing, the two are almost the same code. Photo handling, cut-out, physics, sound, links and game rules are shared, with only a few lines different in `core.js` and `rope.js`. The shared files are actually two identical copies. That way each folder runs alone and changing one version can't break the other, and `tests/same.mjs` makes sure the copies don't drift.
 
 ## How it works
 
-1. **Find the subject.** U²-Net, a small neural network, cuts the subject out of its background in a worker ([`cutout-worker.js`](webgl/js/cutout-worker.js)).
-2. **Turn it into candy.** A Kuwahara filter flattens the photo, k-means in the OKLab colour space brings it down to a few sugar colours, and dark lines go round the shapes ([`candify.js`](webgl/js/candify.js)).
-3. **Draw it.** The candy shader follows the bent line of sight into the sugar, so the picture sits inside the candy and not on its surface ([`shaders.js`](webgl/js/shaders.js), [`sksl.js`](skia/js/sksl.js)).
-4. **Pull and chop.** The rope keeps its volume while it gets longer and thinner ([`rope.js`](webgl/js/rope.js)). The cut slices are rigid bodies in a physics engine ([`physics.js`](webgl/js/physics.js)).
-5. **Make it sound.** There are no recordings. Every sound is calculated in the browser and played along with the movement ([`tones.js`](webgl/js/tones.js), [`sound.js`](webgl/js/sound.js)).
-6. **Send it.** Press Wrap, then Send. The candy picture, not the photo, is packed into the link itself, so sharing needs no server ([`link.js`](webgl/js/link.js)). Saving and sending are switched off when the page is embedded in another one.
+1. **Find the subject.** A small neural network (U²-Net) cuts it out of the background in a worker ([`cutout-worker.js`](webgl/js/cutout-worker.js)).
+2. **Turn it into candy.** A Kuwahara filter flattens the photo, k-means in OKLab reduces it to a few sugar colours, and the shapes get dark outlines ([`candify.js`](webgl/js/candify.js)).
+3. **Draw it.** The shader follows the line of sight as it bends into the sugar, so the picture looks like it's inside the candy, not stuck on top ([`shaders.js`](webgl/js/shaders.js), [`sksl.js`](skia/js/sksl.js)).
+4. **Pull and chop.** The rope keeps its volume, so it gets thinner as it gets longer ([`rope.js`](webgl/js/rope.js)). Cut slices become rigid bodies in a physics engine ([`physics.js`](webgl/js/physics.js)).
+5. **Sound.** No audio files. Every sound is generated in the browser and timed to the movement ([`tones.js`](webgl/js/tones.js), [`sound.js`](webgl/js/sound.js)).
+6. **Share.** Press Wrap, then Send. The link itself holds the candy picture (not your photo), so there's no server involved ([`link.js`](webgl/js/link.js)). Saving and sending are turned off if the page is embedded in another one.
 
 ### Libraries
 
@@ -68,7 +68,7 @@ Outside the drawing, the two are nearly the same: photo, cut-out, physics, sound
 | [U²-Net](https://github.com/xuebinqin/U-2-Net), small model | Finds the subject of the photo |
 | [React Native Skia](https://www.npmjs.com/package/react-native-skia) and [CanvasKit](https://www.npmjs.com/package/canvaskit-wasm) | The 3D scene in the `skia` version |
 
-All of them are included in the repository, in the `vendor` and `model` folders.
+Everything is checked into the repo, under `vendor` and `model`.
 
 ## Tests
 
@@ -77,7 +77,9 @@ npm install
 npm test
 ```
 
-The tests play both pages in a headless Chrome from the first tap to the last slice, on phone, tablet and computer sizes, by touch, mouse and keyboard. They also cover broken files, a lost graphics context, the sound, the wrapper and the links. `node tests/run.mjs 3` plays three rounds, and `node tests/run.mjs 1 skia touch` only one part. Everything is drawn in software, so a round takes a while.
+The tests play through both pages in headless Chrome, from the first tap to the last slice, at phone, tablet and desktop sizes, with touch, mouse and keyboard. They also cover broken files, a lost graphics context, sound, the wrapper and links.
+
+`node tests/run.mjs 3` runs three rounds, and `node tests/run.mjs 1 skia touch` runs just one part. It all renders in software, so a round takes a while.
 
 ## Folders
 
