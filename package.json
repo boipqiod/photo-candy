@@ -1,0 +1,15 @@
+{
+  "name": "photo-candy",
+  "private": true,
+  "description": "Turn a photo into rock candy, then pull it, chop it and wrap it. Drawn twice: in plain WebGL2 and in React Native Skia.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node tests/same.mjs && node tests/run.mjs"
+  },
+  "devDependencies": {
+    "puppeteer": "26.3.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

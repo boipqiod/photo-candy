@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "description": "Rebuilds skia/vendor/react-native-skia.js",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --format=esm --outfile=../../skia/vendor/react-native-skia.js"
+  },
+  "dependencies": {
+    "react-native-skia": "3.15.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

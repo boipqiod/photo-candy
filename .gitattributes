@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*/vendor/** linguist-vendored -diff
+*.wasm binary
+*.bin binary
+*.woff2 binary
